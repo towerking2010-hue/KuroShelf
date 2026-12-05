@@ -2,7 +2,9 @@ name: Android debug APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
+      - feature/kuroshelf-1.1.0-hybrid-build
     paths:
       - 'www/**'
       - 'native/**'
