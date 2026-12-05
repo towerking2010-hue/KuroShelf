@@ -38,9 +38,12 @@ export async function createBackup() {
   const zip = new JSZip();
   const counter = { value: 0 };
   const stores = {};
-  for (const name of ['books', 'days', 'kv']) {
+  for (const name of ['books', 'days']) {
     stores[name] = await pack(await db.all(name), zip, counter);
   }
+  const kvKeys = await db.keys('kv');
+  const kvValues = await db.all('kv');
+  stores.kv = await pack(kvKeys.map((key, index) => ({ key, value: kvValues[index] })), zip, counter);
   const keys = await db.keys('files');
   const values = await db.all('files');
   stores.files = [];
@@ -82,10 +85,12 @@ export async function restoreBackup(file) {
   for (const name of ['books', 'days', 'kv']) {
     if (!Array.isArray(restored[name])) throw new Error('Backup data is incomplete.');
   }
+  if (restored.kv.some(item => !item || !('key' in item) || !('value' in item))) throw new Error('Backup settings data is invalid.');
   for (const name of ['books', 'files', 'days', 'kv']) await db.clear(name);
-  for (const name of ['books', 'days', 'kv']) {
+  for (const name of ['books', 'days']) {
     for (const record of restored[name]) await db.put(name, record);
   }
+  for (const item of restored.kv) await db.put('kv', item.value, item.key);
   for (const [key, value] of restored.files) await db.put('files', value, key);
   for (const [key, value] of Object.entries(manifest.settings || {})) setSetting(key, value);
   return { books: restored.books.length, createdAt: manifest.createdAt };
