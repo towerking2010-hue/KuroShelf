@@ -1,0 +1,8 @@
+{
+  "appId": "com.kuroshelf.reader",
+  "appName": "KuroShelf",
+  "webDir": "www",
+  "backgroundColor": "#090d19",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}
