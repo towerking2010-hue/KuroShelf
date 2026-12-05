@@ -17,7 +17,7 @@ const download = (blob, name) => {
   a.href = url; a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 };
-const themeNames = [
+const themeAccents = { washi:'#9b6b70', sakura:'#c87991', matcha:'#71876a', ink:'#596d80' };\nconst themeNames = [
   ['washi','Washi paper'], ['sakura','Sakura'], ['matcha','Matcha'], ['ink','Ink wash']
 ];
 
@@ -42,7 +42,7 @@ async function renderCollections() {
     library?.insertBefore(root, chips || library.firstChild);
   }
   root.innerHTML = `
-    <div class="ks-collection-head"><div><span class="ks-kicker">本棚 · HONDA NA</span><h2>Your collections</h2></div><button class="ks-small-btn" id="ks-add-collection">＋ New</button></div>
+    <div class="ks-collection-head"><div><span class="ks-kicker">本棚 · HONDANA</span><h2>Your collections</h2></div><button class="ks-small-btn" id="ks-add-collection">＋ New</button></div>
     <div class="ks-collection-list">
       <button class="ks-collection-pill active" data-collection="">All books <b>${books.length}</b></button>
       ${collections.map(name => `<button class="ks-collection-pill" data-collection="${esc(name)}">${esc(name)} <b>${books.filter(book => book.collection === name).length}</b></button>`).join('')}
