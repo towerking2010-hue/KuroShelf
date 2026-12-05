@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/kuroshelf-1.1.0-hybrid-build
+      - feature/kuroshelf-japanese-2.0
     paths:
       - 'www/**'
       - 'native/**'
