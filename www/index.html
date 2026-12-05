@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Your private, offline manga and comic library.">
+  <link rel="icon" type="image/png" href="kuroshelf-icon.png">
+  <title>KuroShelf</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="app">
+    <main id="views">
+      <section id="view-library" class="view active">
+        <header class="topbar"><h1>KuroShelf</h1><button class="icon-btn" id="btn-sort" aria-label="Sort">Sort</button></header>
+        <div class="search"><input id="search" type="search" placeholder="Search titles or tags" autocomplete="off"></div>
+        <div id="chips" class="chips"></div>
+        <div id="continue-wrap" hidden><h2 class="section">Continue reading</h2><div id="continue" class="hscroll"></div></div>
+        <h2 class="section" id="all-title">All books</h2><div id="grid" class="grid"></div>
+        <div id="empty" class="empty" hidden><h3>Your shelf is empty</h3><p>Add your .cbz, .cbr, .cb7, .pdf or .epub files.</p><button class="btn" id="empty-add">Add comics</button></div>
+      </section>
+      <section id="view-stats" class="view"><header class="topbar"><h1>Reading stats</h1></header><div id="stats-body"></div></section>
+      <section id="view-settings" class="view"><header class="topbar"><h1>Settings</h1></header><div id="settings-body"></div></section>
+    </main>
+    <button id="fab" aria-label="Add comics">+</button>
+    <nav id="tabbar"><button data-tab="library" class="on">Library</button><button data-tab="stats">Stats</button><button data-tab="settings">Settings</button></nav>
+    <input type="file" id="picker" accept=".cbz,.zip,.cbr,.rar,.cb7,.7z,.cbt,.tar,.pdf,.epub" multiple hidden>
+  </div>
+  <div id="reader" hidden data-bg="black" data-fit="screen">
+    <div id="rd-stage"></div><div id="rd-dim"></div><div id="rd-busy" hidden>Loading…</div>
+    <header id="rd-top"><button class="icon-btn" id="rd-back">Back</button><div class="rd-titles"><div id="rd-title"></div><div id="rd-sub"></div></div><button class="icon-btn" id="rd-gear">Settings</button></header>
+    <footer id="rd-bottom"><input id="rd-slider" type="range" min="1" max="1" value="1"></footer><div id="rd-sheet" class="sheet" hidden></div>
+  </div>
+  <div id="sheet-root"></div><div id="toast" hidden></div>
+  <script src="vendor/jszip.min.js"></script><script src="vendor/pdf.min.js"></script><script type="module" src="js/app.js"></script>
+</body>
+</html>
