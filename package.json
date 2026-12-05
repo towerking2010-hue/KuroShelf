@@ -1,15 +1,16 @@
 {
   "name": "kuroshelf",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "An offline manga and comic reader for Android.",
+  "description": "A private, offline manga and comic reader for Android.",
   "type": "module",
   "scripts": {
     "check": "node scripts/check.mjs",
     "build": "npm run check",
     "android:add": "cap add android",
     "android:sync": "cap sync android",
-    "android:debug": "cd android && ./gradlew assembleDebug"
+    "android:debug": "cd android && ./gradlew assembleDebug",
+    "android:install-native": "node scripts/install-android-native.mjs"
   },
   "dependencies": {
     "@capacitor/android": "7.4.3",
