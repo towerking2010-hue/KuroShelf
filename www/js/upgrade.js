@@ -18,7 +18,7 @@ const download = (blob, name) => {
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 };
 const themeAccents = { washi:'#9b6b70', sakura:'#c87991', matcha:'#71876a', ink:'#596d80' };
-const themeNames = [
+let activeCollection = '';\nconst themeNames = [
   ['washi','Washi paper'], ['sakura','Sakura'], ['matcha','Matcha'], ['ink','Ink wash']
 ];
 
@@ -30,7 +30,7 @@ function applyUpgradeTheme() {
   if (settings.accent) document.documentElement.style.setProperty('--accent', settings.accent);
 }
 
-async function renderCollections() {
+function applyCollectionFilter(books) {\n  const grid = $('#grid');\n  if (!grid) return;\n  [...grid.querySelectorAll('.card')].forEach(card => {\n    const book = books.find(item => item.id === card.dataset.id);\n    card.dataset.collection = book?.collection || '';\n    card.hidden = !!activeCollection && card.dataset.collection !== activeCollection;\n  });\n  const title = $('#all-title');\n  if (title) title.textContent = activeCollection || 'All books';\n}\n\nasync function renderCollections() {
   const books = await db.all('books');
   const stored = await db.get('kv', 'kuroshelf.collections');
   const collections = Array.isArray(stored) ? stored : ['Currently reading','Plan to read','Completed'];
@@ -65,7 +65,7 @@ async function renderCollections() {
     toast('Collection updated');
     renderCollections();
   };
-  root.querySelectorAll('[data-collection]').forEach(button => button.onclick = () => {
+  root.querySelectorAll('[data-collection]').forEach(button => {\n    button.classList.toggle('active', button.dataset.collection === activeCollection);\n    button.onclick = () => {
     root.querySelectorAll('[data-collection]').forEach(item => item.classList.toggle('active', item === button));
     const selected = button.dataset.collection;
     const grid = $('#grid');
@@ -141,7 +141,7 @@ function watchSettings() {
 function watchLibrary() {
   const target = $('#view-library');
   if (!target) return;
-  new MutationObserver(() => renderCollections()).observe(target, { childList: true });
+  new MutationObserver(() => renderCollections()).observe(target, { childList: true });\n  const grid = $('#grid');\n  if (grid) new MutationObserver(() => renderCollections()).observe(grid, { childList: true });
 }
 applyUpgradeTheme();
 watchSettings();
