@@ -34,7 +34,22 @@ jobs:
       - run: npx cap add android
       - run: npm run android:install-native
       - run: npx cap sync android
-      - run: cd android && ./gradlew assembleDebug
+      - name: Build APK with Maven mirror and retries
+        run: |
+          cat > /tmp/kuroshelf-repositories.gradle <<'EOF'
+          allprojects {
+              repositories {
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+              }
+          }
+          EOF
+          cd android
+          for attempt in 1 2 3; do
+            ./gradlew --init-script /tmp/kuroshelf-repositories.gradle --no-daemon assembleDebug && exit 0
+            echo "Gradle attempt $attempt failed; waiting before retry..."
+            sleep 25
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: KuroShelf-debug-apk
