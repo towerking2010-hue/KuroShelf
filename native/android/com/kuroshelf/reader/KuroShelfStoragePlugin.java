@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.OpenableColumns;
+import androidx.activity.result.ActivityResult;
 import com.getcapacitor.*;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
@@ -12,8 +13,6 @@ import java.util.*;
 
 @CapacitorPlugin(name = "KuroShelfStorage")
 public class KuroShelfStoragePlugin extends Plugin {
-  private static final int PICKER = 7419;
-
   @PluginMethod
   public void pickFiles(PluginCall call) {
     Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
@@ -28,7 +27,7 @@ public class KuroShelfStoragePlugin extends Plugin {
   @ActivityCallback
   private void pickerResult(PluginCall call, ActivityResult result) {
     if (call == null) return;
-    Intent data = result.getData();
+    Intent data = result == null ? null : result.getData();
     if (data == null) { call.resolve(new JSObject().put("files", new JSArray())); return; }
     ArrayList<Uri> uris = new ArrayList<>();
     if (data.getClipData() != null) {
@@ -74,7 +73,6 @@ public class KuroShelfStoragePlugin extends Plugin {
       String bookId = safe(call.getString("bookId"));
       File offline = null; File[] pinned = offlineDir().listFiles();
       if (pinned != null) for (File candidate : pinned) if (candidate.getName().startsWith(bookId + ".")) { offline = candidate; break; }
-      // Prefer an explicitly pinned offline copy; otherwise stage only while the reader is open.
       File target = offline != null ? offline : new File(cacheDir(), key + ".archive");
       if (!target.exists()) copyUri(uri, target);
       Long requestedLimit = call.getLong("cacheLimitBytes");
