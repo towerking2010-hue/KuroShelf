@@ -12,6 +12,8 @@ import java.util.*;
 
 @CapacitorPlugin(name = "KuroShelfStorage")
 public class KuroShelfStoragePlugin extends Plugin {
+  private static final int PICKER = 7419;
+
   @PluginMethod
   public void pickFiles(PluginCall call) {
     Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
@@ -34,7 +36,9 @@ public class KuroShelfStoragePlugin extends Plugin {
     } else if (data.getData() != null) uris.add(data.getData());
     JSArray files = new JSArray();
     for (Uri uri : uris) {
-      try { getContext().getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception ignored) { }
+      try {
+        getContext().getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+      } catch (Exception ignored) { }
       String name = "manga.cbz"; long size = 0; String mime = getContext().getContentResolver().getType(uri);
       try (Cursor c = getContext().getContentResolver().query(uri, null, null, null, null)) {
         if (c != null && c.moveToFirst()) {
@@ -70,6 +74,7 @@ public class KuroShelfStoragePlugin extends Plugin {
       String bookId = safe(call.getString("bookId"));
       File offline = null; File[] pinned = offlineDir().listFiles();
       if (pinned != null) for (File candidate : pinned) if (candidate.getName().startsWith(bookId + ".")) { offline = candidate; break; }
+      // Prefer an explicitly pinned offline copy; otherwise stage only while the reader is open.
       File target = offline != null ? offline : new File(cacheDir(), key + ".archive");
       if (!target.exists()) copyUri(uri, target);
       Long requestedLimit = call.getLong("cacheLimitBytes");
@@ -85,9 +90,18 @@ public class KuroShelfStoragePlugin extends Plugin {
     Arrays.sort(files, Comparator.comparingLong(File::lastModified));
     for (File f : files) { if (total <= limit) break; if (f.equals(keep)) continue; long size = f.length(); if (f.delete()) total -= size; }
   }
-  @PluginMethod public void deleteCache(PluginCall call) { File f = new File(cacheDir(), safe(call.getString("cacheKey")) + ".archive"); if (f.exists()) f.delete(); call.resolve(); }
-  @PluginMethod public void clearCache(PluginCall call) { File[] files = cacheDir().listFiles(); if (files != null) for (File f : files) f.delete(); call.resolve(); }
-  @PluginMethod public void pinFile(PluginCall call) {
+
+  @PluginMethod
+  public void deleteCache(PluginCall call) {
+    File f = new File(cacheDir(), safe(call.getString("cacheKey")) + ".archive");
+    if (f.exists()) f.delete(); call.resolve();
+  }
+  @PluginMethod
+  public void clearCache(PluginCall call) {
+    File[] files = cacheDir().listFiles(); if (files != null) for (File f : files) f.delete(); call.resolve();
+  }
+  @PluginMethod
+  public void pinFile(PluginCall call) {
     try {
       String id = safe(call.getString("bookId")); String uri = call.getString("uri");
       String name = call.getString("filename", "book.cbz"); String ext = name.contains(".") ? name.substring(name.lastIndexOf('.')) : ".archive";
@@ -95,7 +109,14 @@ public class KuroShelfStoragePlugin extends Plugin {
       call.resolve(new JSObject().put("bytes", dest.length()));
     } catch (Exception e) { call.reject("Offline download failed: " + e.getMessage(), e); }
   }
-  @PluginMethod public void unpinFile(PluginCall call) { String prefix = safe(call.getString("bookId")); File[] files = offlineDir().listFiles(); if (files != null) for (File f : files) if (f.getName().startsWith(prefix)) f.delete(); call.resolve(); }
-  @PluginMethod public void storageStats(PluginCall call) { call.resolve(new JSObject().put("cacheBytes", total(cacheDir())).put("offlineBytes", total(offlineDir()))); }
+  @PluginMethod
+  public void unpinFile(PluginCall call) {
+    String prefix = safe(call.getString("bookId")); File[] files = offlineDir().listFiles();
+    if (files != null) for (File f : files) if (f.getName().startsWith(prefix)) f.delete(); call.resolve();
+  }
+  @PluginMethod
+  public void storageStats(PluginCall call) {
+    call.resolve(new JSObject().put("cacheBytes", total(cacheDir())).put("offlineBytes", total(offlineDir())));
+  }
   private long total(File dir) { long n = 0; File[] fs = dir.listFiles(); if (fs != null) for (File f : fs) n += f.isFile() ? f.length() : total(f); return n; }
 }

@@ -1,22 +1,24 @@
-# KuroShelf release status
+# Release status — KuroShelf 1.1.0 hybrid-storage source
 
-## Current state
+## Implemented in this source package
+- Android SAF multi-file picker for phone storage, SD cards and installed cloud document providers.
+- Persistent URI references stored with library metadata instead of permanent duplicate archive blobs on Android.
+- Temporary staged archive files for the existing JS archive readers, released when the reader closes.
+- Configurable cache ceiling and cleanup of older staged archives when a new archive is staged.
+- Explicit offline pin/unpin copies in private app storage.
+- Source relinking from the Android document picker.
+- Browser fallback with an explicit private-copy behavior.
 
-- Project identity: KuroShelf
-- Application ID planned in the prepared source: `com.kuroshelf.reader`
-- Reference app: user-provided Inkpage APK
-- Prepared source snapshot: KuroShelf 1.0.0
-- Physical-device verification: not yet performed
-- Signed release APK: not yet produced
+## Checks performed
+- `npm run check`: passed (6 JavaScript modules parsed by Node).
+- `node --check scripts/install-android-native.mjs`: passed.
+- ZIP integrity check: passed.
+- Static source feature checks: passed.
 
-## Required before release
+## Not yet verified
+- Android Java compilation and APK assembly: not run in this environment (Android SDK / Gradle unavailable).
+- Physical-device tests: not run.
+- Provider-by-provider cloud tests, removable SD card tests, low-storage tests, large CBZ tests, and offline recovery tests: pending.
+- Format support should not be considered release-certified until each supported archive/PDF/EPUB type is tested with representative files.
 
-1. Import the complete `KuroShelf-1.0.0-source.zip` source snapshot into this repository, including bundled vendor assets.
-2. Install Node.js 20+, JDK 21, Android SDK Platform 35, and Android Build Tools in CI.
-3. Run the JavaScript checks and build the Android debug APK.
-4. Verify installation alongside Inkpage on a real Android device.
-5. Test CBZ/ZIP, CBR/RAR, CB7/7z, CBT/TAR, PDF, and EPUB independently.
-6. Test large files, offline restart, library persistence, reading progress, and backup/restore.
-7. Produce and verify a signed release APK separately from the debug build.
-
-Do not describe inherited format paths as verified until each format passes a real import-and-read test.
+Do not label this package a device-verified APK release. The included GitHub Actions workflow builds a debug APK after the complete source tree is committed to the repository.
