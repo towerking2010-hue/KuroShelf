@@ -9,7 +9,7 @@ export const Storage = {
   async pickSources() {
     const plugin = native();
     if (plugin?.pickFiles) return (await plugin.pickFiles()).files || [];
-    return null;
+    return null; // caller opens the browser file picker fallback
   },
   async addNativeFiles(files) {
     let added = 0;
@@ -24,12 +24,11 @@ export const Storage = {
         const { openBook, makeCover, sniff, extOf } = await import('./archive.js');
         const arch = await openBook(blob, file.name);
         const cover = await makeCover(await arch.getPage(0));
-        const pageCount = arch.count;
         const kind = (await sniff(blob, file.name)) === 'pdf' ? 'PDF' : extOf(file.name).toUpperCase();
         arch.close();
         await db.put('books', {
           id, title: file.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim(),
-          filename: file.name, size: file.size || blob.size, kind, pageCount,
+          filename: file.name, size: file.size || blob.size, kind, pageCount: arch.count,
           page: 0, maxPage: 0, added: Date.now(), lastRead: 0, finished: false,
           favorite: false, tags: [], cover, seconds: 0,
           source: { type: 'document', uri: file.uri, provider: file.provider || 'device', mimeType: file.mimeType || '' },
@@ -48,7 +47,9 @@ export const Storage = {
     const plugin = native();
     if (!plugin) throw new Error('This source needs the Android storage integration.');
     const staged = await plugin.stageFile({
-      uri: book.source.uri, cacheKey: book.cacheKey || book.id, bookId: book.id,
+      uri: book.source.uri,
+      cacheKey: book.cacheKey || book.id,
+      bookId: book.id,
       cacheLimitBytes: (getSettings().cacheLimitMiB || 512) * MiB,
     });
     const response = await fetch(globalThis.Capacitor.convertFileSrc(staged.path));
@@ -57,7 +58,8 @@ export const Storage = {
     return { blob, release: () => plugin.deleteCache({ cacheKey: book.cacheKey || book.id }) };
   },
   async relink(book) {
-    if (!native()) throw new Error('Relinking document sources requires Android.');
+    const plugin = native();
+    if (!plugin) throw new Error('Relinking document sources requires Android.');
     const picked = (await this.pickSources()) || [];
     const match = picked.find(f => f.name.toLowerCase() === book.filename.toLowerCase());
     if (!match) throw new Error(`Select the original file named ${book.filename}.`);
