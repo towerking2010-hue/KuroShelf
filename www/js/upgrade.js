@@ -81,17 +81,12 @@ async function renderCollections() {
   root.querySelectorAll('[data-collection]').forEach(button => {
     button.classList.toggle('active', button.dataset.collection === activeCollection);
     button.onclick = () => {
-    root.querySelectorAll('[data-collection]').forEach(item => item.classList.toggle('active', item === button));
-    const selected = button.dataset.collection;
-    const grid = $('#grid');
-    if (!grid) return;
-    [...grid.querySelectorAll('.card')].forEach(card => {
-      const book = books.find(item => item.id === card.dataset.id);
-      card.hidden = !!selected && book?.collection !== selected;
-    });
-    const title = $('#all-title');
-    if (title) title.textContent = selected || 'All books';
+      activeCollection = button.dataset.collection;
+      applyCollectionFilter(books);
+      root.querySelectorAll('[data-collection]').forEach(item => item.classList.toggle('active', item === button));
+    };
   });
+  applyCollectionFilter(books);
 }
 
 async function injectSettings() {
