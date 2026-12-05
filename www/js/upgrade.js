@@ -17,12 +17,14 @@ const download = (blob, name) => {
   a.href = url; a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 };
-const themeAccents = { washi:'#9b6b70', sakura:'#c87991', matcha:'#71876a', ink:'#596d80' };\nconst themeNames = [
+const themeAccents = { washi:'#9b6b70', sakura:'#c87991', matcha:'#71876a', ink:'#596d80' };
+const themeNames = [
   ['washi','Washi paper'], ['sakura','Sakura'], ['matcha','Matcha'], ['ink','Ink wash']
 ];
 
 function applyUpgradeTheme() {
   const settings = getSettings();
+  if (!settings.japaneseTheme) { setSetting('japaneseTheme', 'washi'); setSetting('accent', themeAccents.washi); }
   document.documentElement.dataset.theme = settings.theme;
   document.documentElement.dataset.japanese = settings.japaneseTheme || 'washi';
   if (settings.accent) document.documentElement.style.setProperty('--accent', settings.accent);
@@ -98,6 +100,7 @@ async function injectSettings() {
   body.append(block);
   block.querySelectorAll('[data-jtheme]').forEach(button => button.onclick = () => {
     setSetting('japaneseTheme', button.dataset.jtheme);
+    setSetting('accent', themeAccents[button.dataset.jtheme]);
     applyUpgradeTheme();
     block.querySelectorAll('[data-jtheme]').forEach(item => item.classList.toggle('selected', item === button));
   });
