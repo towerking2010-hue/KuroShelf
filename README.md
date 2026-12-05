@@ -4,6 +4,11 @@ KuroShelf is an original Android-first manga and comic reader. Inkpage was used 
 
 ## Current features
 
+- Japanese Minimal visual theme with Washi, Sakura, Matcha and Ink Wash palettes.
+- User-created collections with book assignment and collection filtering.
+- ZIP backup/restore for library metadata, reading progress, statistics, tags, collection assignments, cover images, browser-managed imports and app preferences.
+- Optional subtle page transitions with reduced-motion support.
+
 - Library, search, tags, favorites, reading progress and reading statistics.
 - Manga (right-to-left), comic (left-to-right) and webtoon reading modes.
 - Archive/PDF/EPUB handling through the bundled JSZip, PDF.js and libarchive WebAssembly assets. Format compatibility still needs device-level test coverage.
@@ -41,6 +46,10 @@ cd android
 APK output: `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 For an existing generated Android platform, run `npm run android:install-native` again after `npx cap add android` or after regenerating the platform. The script installs the custom SAF plugin and MainActivity registration. To build in GitHub Actions, push this complete project to the repository and run the **Android debug APK** workflow from the Actions tab (or push a change to a watched path).
+
+## Backup and restore notes
+
+Backups preserve KuroShelf-managed library data and browser-fallback imported copies. They do not duplicate original files selected through Android's Storage Access Framework, nor native Android offline-pinned copies; those files remain in their original locations. After restoring on a different installation or device, Android document-provider permissions may need to be granted again by relinking the affected source files. Keep a separate copy of original CBZ/CBR/PDF/EPUB files.
 
 ## Important limitations / testing status
 
