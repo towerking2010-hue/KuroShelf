@@ -41,6 +41,6 @@ html, body { font-family: "Noto Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic",
 .ks-collections [hidden] { display:none!important; }
 #reader[data-animations=off] .pg-wrap { animation:none!important; }
 #reader[data-animations=on] .pg-wrap { animation:page-arrive .2s ease-out both; }
-@keyframes page-arrive { from { opacity:.65; transform:translateX(8px) scale(.995); } to { opacity:1; } }
+@keyframes page-arrive { from { opacity:.55; filter:blur(1px); } to { opacity:1; filter:blur(0); } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }
 @media (max-width:380px) { .ks-assign-wrap { grid-template-columns:1fr 1fr; }.ks-assign-wrap .ks-small-btn { grid-column:1/-1; } }
