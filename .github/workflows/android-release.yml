@@ -2,6 +2,17 @@ name: KuroShelf 2.0 release build
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - feature/kuroshelf-japanese-2.0
+    paths:
+      - 'www/**'
+      - 'native/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/android-release.yml'
+      - 'assets/**'
   push:
     tags:
       - "v*"
@@ -31,12 +42,23 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.KUROSHELF_KEYSTORE_BASE64 }}
         run: |
-          test -n "$KEYSTORE_BASE64" || (echo "Missing KUROSHELF_KEYSTORE_BASE64 secret" && exit 1)
-          test -n "$KUROSHELF_KEYSTORE_PASSWORD" || (echo "Missing KUROSHELF_KEYSTORE_PASSWORD secret" && exit 1)
-          test -n "$KUROSHELF_KEY_ALIAS" || (echo "Missing KUROSHELF_KEY_ALIAS secret" && exit 1)
-          test -n "$KUROSHELF_KEY_PASSWORD" || (echo "Missing KUROSHELF_KEY_PASSWORD secret" && exit 1)
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$KUROSHELF_KEYSTORE_PATH"
-          keytool -list -keystore "$KUROSHELF_KEYSTORE_PATH" -storepass "$KUROSHELF_KEYSTORE_PASSWORD" -alias "$KUROSHELF_KEY_ALIAS" >/dev/null
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KUROSHELF_KEYSTORE_PASSWORD" ] && [ -n "$KUROSHELF_KEY_ALIAS" ] && [ -n "$KUROSHELF_KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$KUROSHELF_KEYSTORE_PATH"
+            keytool -list -keystore "$KUROSHELF_KEYSTORE_PATH" -storepass "$KUROSHELF_KEYSTORE_PASSWORD" -alias "$KUROSHELF_KEY_ALIAS" >/dev/null
+            echo "Using the repository upload key."
+          elif [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            TEMP_PASSWORD="$(openssl rand -hex 24)"
+            keytool -genkeypair -noprompt -v -keystore "$KUROSHELF_KEYSTORE_PATH" -storetype JKS -storepass "$TEMP_PASSWORD" -keypass "$TEMP_PASSWORD" -alias kuroshelf-ci -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=KuroShelf CI Validation"
+            {
+              echo "KUROSHELF_KEYSTORE_PASSWORD=$TEMP_PASSWORD"
+              echo "KUROSHELF_KEY_ALIAS=kuroshelf-ci"
+              echo "KUROSHELF_KEY_PASSWORD=$TEMP_PASSWORD"
+            } >> "$GITHUB_ENV"
+            echo "::notice::Using an ephemeral CI-only key. This artifact is NOT publishable to Google Play."
+          else
+            echo "Configure KUROSHELF_KEYSTORE_BASE64, KUROSHELF_KEYSTORE_PASSWORD, KUROSHELF_KEY_ALIAS and KUROSHELF_KEY_PASSWORD in repository Actions secrets."
+            exit 1
+          fi
       - name: Install image tooling
         run: sudo apt-get update && sudo apt-get install -y imagemagick
       - name: Install Android SDK 36
@@ -79,7 +101,7 @@ jobs:
           jarsigner -verify -verbose -certs android/app/build/outputs/bundle/release/app-release.aab
       - uses: actions/upload-artifact@v4
         with:
-          name: KuroShelf-2.0.0-release
+          name: KuroShelf-2.0.0-${{ github.event_name == 'pull_request' && 'ci-validation' || 'release' }}
           path: |
             android/app/build/outputs/apk/release/app-release.apk
             android/app/build/outputs/bundle/release/app-release.aab
