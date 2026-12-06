@@ -5,24 +5,26 @@ KuroShelf bundles the following third-party components for local document and ar
 ## JSZip 3.10.2
 
 - Project: https://github.com/Stuk/jszip
-- License: MIT (JSZip also offers GPL-3.0 as an alternative)
-- JSZip includes pako, which is also MIT-licensed.
+- License: MIT (JSZip also offers GPL-3.0 as an alternative).
+- JSZip includes pako, which is MIT-licensed.
 
 ## PDF.js
 
 - Project: https://github.com/mozilla/pdf.js
-- Copyright: Mozilla Foundation
-- License: Apache License 2.0
+- Copyright: Mozilla Foundation.
+- License: Apache License 2.0.
 
-## libarchive.js / WebAssembly archive support
+## libarchive.js 2.0.2
 
-- Project: https://github.com/GoogleChromeLabs/wasm-bindgen-rayon (library source and bundled worker include Google LLC copyright headers; see the upstream package and source distribution for complete notices)
-- Bundled JavaScript worker/runtime headers identify Apache License 2.0.
-- The libarchive C library is distributed under a BSD-style license; consult the upstream libarchive source distribution for the complete notice applicable to the compiled WebAssembly component.
+- Project: https://github.com/nika-begiashvili/libarchivejs
+- JavaScript wrapper license: MIT.
+- The WebAssembly component is based on libarchive, which uses the BSD 2-Clause license.
+- The bundled worker/runtime contains Comlink code with Apache License 2.0 notices.
+- Preserve the upstream notices for bundled compression libraries (including zlib, bzip2 and liblzma) with the corresponding source distributions.
 
-## Capacitor
+## Capacitor 8.6.3
 
 - Project: https://github.com/ionic-team/capacitor
-- License: MIT
+- License: MIT.
 
-The complete license texts and any additional notices must be preserved with the corresponding upstream source distributions. This summary is provided for attribution and is not legal advice.
+This notice is a summary, not a substitute for the complete upstream license texts. Consult the linked upstream projects and the license headers included in the distributed files for full terms.
