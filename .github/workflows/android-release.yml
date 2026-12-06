@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   pull_request:
     branches:
+      - main
       - feature/kuroshelf-japanese-2.0
     paths:
       - 'www/**'
