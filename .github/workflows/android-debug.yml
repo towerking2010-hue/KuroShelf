@@ -7,6 +7,7 @@ on:
       - feature/kuroshelf-1.1.0-hybrid-build
       - feature/kuroshelf-japanese-2.0
       - feature/kuroshelf-2.0-hardening
+      - release/kuroshelf-2.0-publishing
     paths:
       - 'www/**'
       - 'native/**'
