@@ -1,4 +1,4 @@
-import { db, getSettings, setSetting } from './db.js';
+import { db, getSettings, setSetting, resetSettings } from './db.js';
 
 const FORMAT = 'kuroshelf-backup';
 const VERSION = 1;
@@ -81,17 +81,32 @@ export async function restoreBackup(file) {
     if (!entry) throw new Error('Backup is missing an imported file.');
     restored.files.push([item.key, new Blob([await entry.async('uint8array')], { type: item.type || '' })]);
   }
-  // Validate the entire archive before replacing any existing library data.
+  // Validate every store before touching the current library.
   for (const name of ['books', 'days', 'kv']) {
     if (!Array.isArray(restored[name])) throw new Error('Backup data is incomplete.');
   }
-  if (restored.kv.some(item => !item || !('key' in item) || !('value' in item))) throw new Error('Backup settings data is invalid.');
-  for (const name of ['books', 'files', 'days', 'kv']) await db.clear(name);
-  for (const name of ['books', 'days']) {
-    for (const record of restored[name]) await db.put(name, record);
+  if (!Array.isArray(restored.files)) throw new Error('Backup file index is incomplete.');
+  if (restored.books.some(item => !item || typeof item.id !== 'string' || typeof item.title !== 'string')) {
+    throw new Error('Backup contains an invalid library entry.');
   }
-  for (const item of restored.kv) await db.put('kv', item.value, item.key);
-  for (const [key, value] of restored.files) await db.put('files', value, key);
+  if (restored.days.some(item => !item || typeof item.day !== 'string')) {
+    throw new Error('Backup contains invalid reading statistics.');
+  }
+  if (restored.kv.some(item => !item || !('key' in item) || !('value' in item))) {
+    throw new Error('Backup settings data is invalid.');
+  }
+  if (restored.files.some(item => !Array.isArray(item) || item.length !== 2)) {
+    throw new Error('Backup contains an invalid imported-file entry.');
+  }
+
+  // One transaction means an interrupted/failed restore cannot leave a half-empty library.
+  await db.replaceAll({
+    books: restored.books,
+    days: restored.days,
+    kv: restored.kv.map(item => [item.key, item.value]),
+    files: restored.files,
+  });
+  resetSettings();
   for (const [key, value] of Object.entries(manifest.settings || {})) setSetting(key, value);
   return { books: restored.books.length, createdAt: manifest.createdAt };
 }
