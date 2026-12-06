@@ -61,6 +61,24 @@ export const db = {
           t.onabort = () => reject(t.error);
         })
     ),
+  // Replace every persisted library store in one IndexedDB transaction.
+  // If any write fails, IndexedDB rolls the entire restore back.
+  replaceAll: (records) =>
+    open().then(
+      (d) =>
+        new Promise((resolve, reject) => {
+          const names = ['books', 'files', 'days', 'kv'];
+          const t = d.transaction(names, 'readwrite');
+          for (const name of names) t.objectStore(name).clear();
+          for (const record of records.books || []) t.objectStore('books').put(record);
+          for (const record of records.days || []) t.objectStore('days').put(record);
+          for (const [key, value] of records.kv || []) t.objectStore('kv').put(value, key);
+          for (const [key, value] of records.files || []) t.objectStore('files').put(value, key);
+          t.oncomplete = () => resolve();
+          t.onerror = () => reject(t.error || new Error('Could not save restored library.'));
+          t.onabort = () => reject(t.error || new Error('Restore was rolled back.'));
+        })
+    ),
 };
 
 // ---- settings (small, synchronous via localStorage) ----
