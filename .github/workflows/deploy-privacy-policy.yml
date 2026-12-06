@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - main
       - feature/kuroshelf-japanese-2.0
     paths:
       - 'docs/**'
