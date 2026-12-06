@@ -15,6 +15,14 @@ keytool -genkeypair -v -keystore kuroshelf-upload.jks -keyalg RSA -keysize 4096 
 base64 -w 0 kuroshelf-upload.jks
 ```
 
+On Windows PowerShell, create the same keystore with `keytool`, then copy its Base64 value with:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes('kuroshelf-upload.jks')) | Set-Clipboard
+```
+
+Paste that value into the `KUROSHELF_KEYSTORE_BASE64` secret.
+
 Add these four repository Actions secrets under **Settings → Secrets and variables → Actions**:
 
 - `KUROSHELF_KEYSTORE_BASE64`: the complete Base64 output from the keystore file.
