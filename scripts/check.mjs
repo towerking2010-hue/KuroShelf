@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 
 const root = resolve(new URL('..', import.meta.url).pathname);
 const jsDir = join(root, 'www/js');
+const scriptsDir = join(root, 'scripts');
 const files = (await readdir(jsDir)).filter(x => x.endsWith('.js'));
 let failed = false;
 
@@ -27,6 +28,28 @@ for (const file of files) {
   }
 }
 
+for (const file of (await readdir(scriptsDir)).filter(x => x.endsWith('.mjs'))) {
+  const path = join(scriptsDir, file);
+  const result = spawnSync(process.execPath, ['--check', path], { stdio: 'inherit' });
+  if (result.status !== 0) failed = true;
+}
+
+const packageJson = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+const capacitorVersions = [
+  packageJson.dependencies?.['@capacitor/android'],
+  packageJson.dependencies?.['@capacitor/core'],
+  packageJson.devDependencies?.['@capacitor/cli'],
+];
+if (capacitorVersions.some(version => version !== capacitorVersions[0])) {
+  fail('Capacitor Android, core and CLI versions must match.');
+}
+const capacitorConfig = JSON.parse(await readFile(join(root, 'capacitor.config.json'), 'utf8'));
+if (capacitorConfig.appId !== 'com.kuroshelf.reader') {
+  fail('Unexpected Android application ID.');
+}
+await access(join(root, 'PRIVACY_POLICY.md'));
+await access(join(root, 'THIRD_PARTY_NOTICES.md'));
+
 const html = await readFile(join(root, 'www/index.html'), 'utf8');
 for (const match of html.matchAll(/(?:src|href)=["']([^"']+)["']/g)) {
   const path = match[1];
@@ -36,4 +59,4 @@ for (const match of html.matchAll(/(?:src|href)=["']([^"']+)["']/g)) {
 }
 
 if (failed) process.exit(1);
-console.log(`KuroShelf checks passed: ${files.length} JavaScript modules, local imports and HTML assets.`);
+console.log(`KuroShelf checks passed: ${files.length} app modules, build scripts, package metadata, local imports and HTML assets.`);
