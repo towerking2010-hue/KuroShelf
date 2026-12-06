@@ -1,13 +1,17 @@
-# KuroShelf
+# KuroShelf 2.0
 
 KuroShelf is an original Android-first manga and comic reader. Inkpage was used only as a broad usability reference; KuroShelf has its own name, visual identity, storage model and implementation.
 
-## Current features
+## KuroShelf 2.0 features
 
 - Japanese Minimal visual theme with Washi, Sakura, Matcha and Ink Wash palettes.
 - User-created collections with book assignment and collection filtering.
 - ZIP backup/restore for library metadata, reading progress, statistics, tags, collection assignments, cover images, browser-managed imports and app preferences.
 - Optional subtle page transitions with reduced-motion support.
+- Four Japanese Minimal palettes: Washi, Sakura, Matcha and Ink Wash.
+- User-created collections with book assignment and collection filtering.
+- ZIP backup/restore for library metadata, reading progress, statistics, tags, collection assignments, cover images, browser-managed imports and preferences.
+- Restore validation and atomic IndexedDB replacement: a failed restore rolls back instead of leaving a partially replaced library.
 
 - Library, search, tags, favorites, reading progress and reading statistics.
 - Manga (right-to-left), comic (left-to-right) and webtoon reading modes.
