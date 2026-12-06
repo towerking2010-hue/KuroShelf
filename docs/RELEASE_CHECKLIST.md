@@ -46,7 +46,7 @@ The Android version is currently `versionCode 2` and `versionName 2.0.0`. Increa
 
 - Create the app listing and confirm the final app name, package ID (`com.kuroshelf.reader`) and default language.
 - Enroll in Play App Signing and upload the signed AAB using the upload key.
-- Enable GitHub Pages for this repository using the publishing branch's `/docs` folder, then use the hosted page at `/privacy-policy/` as the privacy-policy URL. The HTML source is in `docs/privacy-policy/index.html`.
+- In **Settings → Pages → Build and deployment**, set the source to **GitHub Actions** once. The `Publish KuroShelf privacy policy` workflow then deploys the `docs` folder; use `https://towerking2010-hue.github.io/KuroShelf/privacy-policy/` as the privacy-policy URL after the workflow succeeds. The HTML source is in `docs/privacy-policy/index.html`.
 - Complete the Data safety form accurately. The current implementation is designed not to collect or share user data; verify every answer against the final binary and any future SDK changes.
 - Complete the app-content declarations, target audience, content rating questionnaire, ads declaration (no ads are included), app access instructions (no login required), and any applicable financial-features declarations.
 - Supply store listing text, support contact, app icon, phone screenshots and any required feature graphic.
