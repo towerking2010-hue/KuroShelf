@@ -1,10 +1,25 @@
-name: Android debug APK
+name: KuroShelf 2.0 Android debug APK
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+      - feature/kuroshelf-japanese-2.0
+      - release/kuroshelf-2.0-publishing
+    paths:
+      - 'www/**'
+      - 'native/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/android-debug.yml'
   push:
     branches:
       - main
       - feature/kuroshelf-1.1.0-hybrid-build
+      - feature/kuroshelf-japanese-2.0
+      - feature/kuroshelf-2.0-hardening
+      - release/kuroshelf-2.0-publishing
     paths:
       - 'www/**'
       - 'native/**'
@@ -29,12 +44,15 @@ jobs:
       - name: Install Android SDK packages
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+      - name: Install image tooling
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
       - run: npm install
       - run: npm run check
       - run: npx cap add android
       - run: npm run android:install-native
       - run: npx cap sync android
+      - run: node scripts/install-launcher-icon.mjs
       - name: Build APK using Maven Central mirror
         run: |
           cat > /tmp/kuroshelf-repositories.gradle <<'EOF'
