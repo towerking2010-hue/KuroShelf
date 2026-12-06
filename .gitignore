@@ -1,0 +1,8 @@
+node_modules/
+android/
+build/
+*.jks
+*.keystore
+local.properties
+.DS_Store
+Thumbs.db
