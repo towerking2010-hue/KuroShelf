@@ -19,7 +19,7 @@ for (const file of files) {
 
   // Catch broken relative module imports before the Android build starts.
   const source = await readFile(path, 'utf8');
-  for (const match of source.matchAll(/(?:from|import)\\s*\\(?\\s*['"](.+?)['"]\\s*\\)?/g)) {
+  for (const match of source.matchAll(/(?:from|import)\s*\\(?\s*['"](.+?)['"]\s*\\)?/g)) {
     const specifier = match[1];
     if (!specifier.startsWith('.')) continue;
     const target = resolve(jsDir, specifier);
