@@ -38,6 +38,8 @@ jobs:
           test -n "$KUROSHELF_KEY_PASSWORD" || (echo "Missing KUROSHELF_KEY_PASSWORD secret" && exit 1)
           echo "$KEYSTORE_BASE64" | base64 --decode > "$KUROSHELF_KEYSTORE_PATH"
           keytool -list -keystore "$KUROSHELF_KEYSTORE_PATH" -storepass "$KUROSHELF_KEYSTORE_PASSWORD" -alias "$KUROSHELF_KEY_ALIAS" >/dev/null
+      - name: Install image tooling
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
       - name: Install Android SDK 36
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
@@ -51,6 +53,7 @@ jobs:
           npx cap add android
           npm run android:install-native
           npx cap sync android
+          node scripts/install-launcher-icon.mjs
       - name: Configure Play release
         run: node scripts/configure-release.mjs
       - name: Build signed APK and Android App Bundle
@@ -81,6 +84,7 @@ jobs:
           path: |
             android/app/build/outputs/apk/release/app-release.apk
             android/app/build/outputs/bundle/release/app-release.aab
+            build/release-assets/kuroshelf-play-store-icon-512.png
           if-no-files-found: error
           retention-days: 90
       - name: Publish GitHub release for version tags
@@ -91,6 +95,7 @@ jobs:
           files: |
             android/app/build/outputs/apk/release/app-release.apk
             android/app/build/outputs/bundle/release/app-release.aab
+            build/release-assets/kuroshelf-play-store-icon-512.png
       - name: Remove temporary signing key
         if: always()
         run: rm -f "$KUROSHELF_KEYSTORE_PATH"
