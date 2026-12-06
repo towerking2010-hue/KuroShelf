@@ -38,11 +38,12 @@ The Android version is currently `versionCode 2` and `versionName 2.0.0`. Increa
 
 - Create the app listing and confirm the final app name, package ID (`com.kuroshelf.reader`) and default language.
 - Enroll in Play App Signing and upload the signed AAB using the upload key.
-- Add a publicly accessible privacy-policy URL pointing to `PRIVACY_POLICY.md`. Enable GitHub Pages for this repository if you want a stable hosted policy page.
+- Enable GitHub Pages for this repository using the publishing branch's `/docs` folder, then use the hosted page at `/privacy-policy/` as the privacy-policy URL. The HTML source is in `docs/privacy-policy/index.html`.
 - Complete the Data safety form accurately. The current implementation is designed not to collect or share user data; verify every answer against the final binary and any future SDK changes.
 - Complete the app-content declarations, target audience, content rating questionnaire, ads declaration (no ads are included), app access instructions (no login required), and any applicable financial-features declarations.
 - Supply store listing text, support contact, app icon, phone screenshots and any required feature graphic.
 - Review Android 16/API 36 behavior and Play pre-launch report results. Test on a range of Android versions and screen sizes.
+- If the Play Console developer account is a personal account created after 13 November 2023, run a closed test with at least 12 testers opted in continuously for 14 days, then apply for production access.
 - If distributing in the European Economic Area or other regulated regions, complete any applicable trader/contact and consumer-law declarations in Play Console.
 - Submit to an internal testing track first. Review crashes, ANRs, compatibility warnings and policy feedback before production rollout.
 
