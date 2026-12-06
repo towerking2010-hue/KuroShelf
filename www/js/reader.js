@@ -96,6 +96,7 @@ export async function openReader(book, hooks = {}) {
     root.dataset.bg = s.readerBg;
     dimEl.style.opacity = s.dim;
     root.dataset.fit = s.fit;
+    root.dataset.animations = s.pageAnimations === false ? 'off' : 'on';
   };
   applyLook();
 

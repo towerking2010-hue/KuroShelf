@@ -38,6 +38,7 @@ function tx(store, mode, fn) {
 export const db = {
   get: (store, key) => tx(store, 'readonly', (s) => s.get(key)),
   all: (store) => tx(store, 'readonly', (s) => s.getAll()),
+  keys: (store) => tx(store, 'readonly', (s) => s.getAllKeys()),
   put: (store, value, key) =>
     tx(store, 'readwrite', (s) => (key === undefined ? s.put(value) : s.put(value, key))),
   del: (store, key) => tx(store, 'readwrite', (s) => s.delete(key)),
@@ -58,6 +59,24 @@ export const db = {
           t.oncomplete = () => resolve();
           t.onerror = () => reject(t.error);
           t.onabort = () => reject(t.error);
+        })
+    ),
+  // Replace every persisted library store in one IndexedDB transaction.
+  // If any write fails, IndexedDB rolls the entire restore back.
+  replaceAll: (records) =>
+    open().then(
+      (d) =>
+        new Promise((resolve, reject) => {
+          const names = ['books', 'files', 'days', 'kv'];
+          const t = d.transaction(names, 'readwrite');
+          for (const name of names) t.objectStore(name).clear();
+          for (const record of records.books || []) t.objectStore('books').put(record);
+          for (const record of records.days || []) t.objectStore('days').put(record);
+          for (const [key, value] of records.kv || []) t.objectStore('kv').put(value, key);
+          for (const [key, value] of records.files || []) t.objectStore('files').put(value, key);
+          t.oncomplete = () => resolve();
+          t.onerror = () => reject(t.error || new Error('Could not save restored library.'));
+          t.onabort = () => reject(t.error || new Error('Restore was rolled back.'));
         })
     ),
 };

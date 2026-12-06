@@ -24,11 +24,12 @@ export const Storage = {
         const { openBook, makeCover, sniff, extOf } = await import('./archive.js');
         const arch = await openBook(blob, file.name);
         const cover = await makeCover(await arch.getPage(0));
+        const pageCount = arch.count;
         const kind = (await sniff(blob, file.name)) === 'pdf' ? 'PDF' : extOf(file.name).toUpperCase();
         arch.close();
         await db.put('books', {
           id, title: file.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim(),
-          filename: file.name, size: file.size || blob.size, kind, pageCount: arch.count,
+          filename: file.name, size: file.size || blob.size, kind, pageCount,
           page: 0, maxPage: 0, added: Date.now(), lastRead: 0, finished: false,
           favorite: false, tags: [], cover, seconds: 0,
           source: { type: 'document', uri: file.uri, provider: file.provider || 'device', mimeType: file.mimeType || '' },
