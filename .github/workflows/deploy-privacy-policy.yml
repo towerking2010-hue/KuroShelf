@@ -28,11 +28,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure GitHub Pages
+        id: pages
         uses: actions/configure-pages@v5
+        continue-on-error: true
+      - name: Explain how to enable GitHub Pages
+        if: steps.pages.outcome == 'failure'
+        run: echo 'Enable Settings > Pages > Build and deployment > Source = GitHub Actions, then rerun this workflow to publish the privacy policy.'
       - name: Upload documentation site
+        if: steps.pages.outcome == 'success'
         uses: actions/upload-pages-artifact@v4
         with:
           path: docs
       - name: Deploy privacy policy
+        if: steps.pages.outcome == 'success'
         id: deployment
         uses: actions/deploy-pages@v4
